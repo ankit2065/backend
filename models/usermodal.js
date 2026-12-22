@@ -1,4 +1,4 @@
-import mongoose, { model, Schema } from "mongoose";
+import mongoose, { model, Schema } from "mongoose"
 
 const useSchema = new Schema({
   firstName: {
@@ -26,6 +26,6 @@ const useSchema = new Schema({
     type: String,
     required: true,
   },
-});
+})
 
-export const usermodel = model("User", useSchema);
+export const usermodel = model("User", useSchema)

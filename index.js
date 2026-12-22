@@ -26,6 +26,12 @@ import {
 } from "./controllers/postController.js";
 
 import { isAuthenticated } from "./middlewares/isAuthinticated.js";
+import {
+  createcomment,
+  getcomments,
+  updatecomment,
+  deletecomment,
+} from "./controllers/commentControllers.js";
 
 const app = express();
 
@@ -60,6 +66,12 @@ app.get("/post/:id", isAuthenticated, getPostById);
 app.put("/post/:id", isAuthenticated, upload.single("image"), updatePost);
 app.delete("/post/:id", isAuthenticated, deletePost);
 app.put("/post/:id/like", isAuthenticated, toggleLike);
+
+// Comment routes
+app.post("/post/:postId/comments", isAuthenticated, createcomment);
+app.get("/post/:postId/comments", getcomments);
+app.put("/comment/:id", isAuthenticated, updatecomment);
+app.delete("/comment/:id", isAuthenticated, deletecomment);
 
 // Display uploaded images
 app.use("/uploads", express.static("uploads"));
