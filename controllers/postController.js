@@ -1,5 +1,5 @@
-import Post from "../models/postModel.js";
-import Comment from "../models/commentModel.js";
+import Post from "../models/postModel.schema.js";
+import Comment from "../models/commentModel.schema.js";
 
 export const createPost = async (req, res) => {
   try {
@@ -158,13 +158,13 @@ export const toggleLike = async (req, res) => {
 
     const userId = req.user.id;
     const alreadyLiked = post.likes.some(
-      (likedBy) => likedBy.toString() === userId,
+      (likedBy) => likedBy.toString() === userId.toString(),
     );
 
     if (alreadyLiked) {
       post.likes.pull(userId);
     } else {
-      post.likes.push(userId);
+      post.likes.addToSet(userId);
     }
 
     await post.save();
