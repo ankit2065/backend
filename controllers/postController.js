@@ -31,6 +31,9 @@ export const createPost = async (req, res) => {
 };
 
 export const getPosts = async (req, res) => {
+  const page = Number(req.query.page) || 1;
+  const limit = 10;
+
   try {
     const posts = await Post.find()
       .populate("userId", "firstName lastName image")
@@ -38,10 +41,14 @@ export const getPosts = async (req, res) => {
         path: "comments",
         populate: { path: "userId", select: "firstName lastName image" },
       })
-      .sort({ createdAt: -1 }); // shows the data or first data at first
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit);
 
     return res.status(200).json({
       message: "Posts fetched successfully",
+      page,
+      limit,
       posts,
     });
   } catch (error) {
