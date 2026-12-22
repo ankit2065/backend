@@ -1,4 +1,4 @@
-import { usermodel } from "../models/usermodal.js";
+import { usermodel } from "../models/usermodal.schema.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
@@ -174,6 +174,7 @@ export const logeed = async (req, res) => {
 
     res.status(200).json({
       message: "login successfull",
+token:token
     });
   } catch (error) {
     console.log(error);
