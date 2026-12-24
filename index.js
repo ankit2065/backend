@@ -15,6 +15,7 @@ import { condb } from "./configs/db.js";
 import cors from "cors";
 import { upload } from "./middlewares/multer.js";
 import cookieParser from "cookie-parser";
+import 'dotenv/config'
 
 import {
   createPost,
