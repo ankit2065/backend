@@ -5,7 +5,6 @@ import { upload } from "../middlewares/multer.js";
 
 const router = express.Router();
 
-// Create Post
 router.post("/", isAuthenticated, upload.single("image"), createPost);
 
 // Get All Posts
