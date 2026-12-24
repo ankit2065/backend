@@ -31,9 +31,6 @@ export const createPost = async (req, res) => {
 };
 
 export const getPosts = async (req, res) => {
-  const page = Number(req.query.page) || 1;
-  const limit = 5;
-
   try {
     const posts = await Post.find()
       .populate("userId", "firstName lastName image")
@@ -41,15 +38,13 @@ export const getPosts = async (req, res) => {
         path: "comments",
         populate: { path: "userId", select: "firstName lastName image" },
       })
-      .sort({ createdAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit);
+      .sort({ createdAt: -1 }); // shows the data or first data at first
+
+    const validPosts = posts.filter((post) => post.userId !== null);
 
     return res.status(200).json({
       message: "Posts fetched successfully",
-      page,
-      limit,
-      posts,
+      posts: validPosts,
     });
   } catch (error) {
     console.error(error);
@@ -110,6 +105,7 @@ export const updatePost = async (req, res) => {
     }
 
     await post.save();
+    await post.populate("userId", "firstName lastName image");
 
     return res.status(200).json({
       message: "Post updated successfully",
@@ -165,16 +161,17 @@ export const toggleLike = async (req, res) => {
 
     const userId = req.user.id;
     const alreadyLiked = post.likes.some(
-      (likedBy) => likedBy.toString() === userId.toString(),
+      (likedBy) => likedBy.toString() === userId,
     );
 
     if (alreadyLiked) {
       post.likes.pull(userId);
     } else {
-      post.likes.addToSet(userId);
+      post.likes.push(userId);
     }
 
     await post.save();
+    await post.populate("userId", "firstName lastName image");
 
     return res.status(200).json({
       message: alreadyLiked ? "Post unliked" : "Post liked",

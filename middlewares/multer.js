@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 // form bhitra file upload garna
 
-const uploadsDirectory = path.resolve(
+export const uploadsDirectory = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../uploads",
 );
