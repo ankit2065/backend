@@ -1,5 +1,5 @@
-import Post from "../models/postModel.js";
-import Comment from "../models/commentModel.js";
+import Post from "../models/postModel.schema.js";
+import Comment from "../models/commentModel.schema.js";
 
 export const createPost = async (req, res) => {
   try {
@@ -31,6 +31,9 @@ export const createPost = async (req, res) => {
 };
 
 export const getPosts = async (req, res) => {
+  const page = Number(req.query.page) || 1;
+  const limit = 5;
+
   try {
     const posts = await Post.find()
       .populate("userId", "firstName lastName image")
@@ -38,10 +41,14 @@ export const getPosts = async (req, res) => {
         path: "comments",
         populate: { path: "userId", select: "firstName lastName image" },
       })
-      .sort({ createdAt: -1 }); // shows the data or first data at first
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit);
 
     return res.status(200).json({
       message: "Posts fetched successfully",
+      page,
+      limit,
       posts,
     });
   } catch (error) {
@@ -158,13 +165,13 @@ export const toggleLike = async (req, res) => {
 
     const userId = req.user.id;
     const alreadyLiked = post.likes.some(
-      (likedBy) => likedBy.toString() === userId,
+      (likedBy) => likedBy.toString() === userId.toString(),
     );
 
     if (alreadyLiked) {
       post.likes.pull(userId);
     } else {
-      post.likes.push(userId);
+      post.likes.addToSet(userId);
     }
 
     await post.save();

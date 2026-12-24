@@ -15,6 +15,7 @@ import { condb } from "./configs/db.js";
 import cors from "cors";
 import { upload } from "./middlewares/multer.js";
 import cookieParser from "cookie-parser";
+import 'dotenv/config'
 
 import {
   createPost,
@@ -41,6 +42,9 @@ app.use(
 app.use(cookieParser());
 
 condb();
+app.get("/", (req, res) => {
+  res.send("backend is running");
+});
 
 // User routes
 app.post("/user", upload.single("image"), createuser);
