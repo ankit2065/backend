@@ -2,6 +2,7 @@ import express from "express";
 import { createPost, getPosts } from "../controllers/postController.js";
 import { isAuthenticated } from "../middlewares/isAuthinticated.js";
 import { upload } from "../middlewares/multer.js";
+import { toggleReaction } from "../controllers/reactionController.js";
 
 const router = express.Router();
 

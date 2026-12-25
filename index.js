@@ -27,6 +27,7 @@ import {
 } from "./controllers/postController.js";
 
 import { isAuthenticated } from "./middlewares/isAuthinticated.js";
+import { toggleReaction } from "./controllers/reactionController.js";
 
 const app = express();
 
@@ -61,6 +62,7 @@ app.get("/post/:id", isAuthenticated, getPostById);
 app.put("/post/:id", isAuthenticated, upload.single("image"), updatePost);
 app.delete("/post/:id", isAuthenticated, deletePost);
 app.put("/post/:id/like", isAuthenticated, toggleLike);
+app.put("/post/:id/react",isAuthenticated,toggleReaction)
 
 // Display uploaded images
 app.use("/uploads", express.static("uploads"));
