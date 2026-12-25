@@ -1,13 +1,5 @@
-import express from "express"
-import cors from "cors"
-import cookieParser from "cookie-parser"
-import "dotenv/config"
-
-import { condb } from "./configs/db.js"
-import { upload } from "./middlewares/multer.js"
-import { isAuthenticated } from "./middlewares/isAuthinticated.js"
-
-// User Controllers
+import express from "express";
+import 'dotenv/config'
 import {
   createuser,
   getuser,
@@ -21,11 +13,11 @@ import {
   getMe,
 } from "./controllers/usercontroller.js";
 
+import dns from "dns"
 import { condb } from "./configs/db.js";
 import cors from "cors";
-import { upload } from "./middlewares/multer.js";
+import { upload, uploadsDirectory } from "./middlewares/multer.js";
 import cookieParser from "cookie-parser";
-import 'dotenv/config'
 
 // Post Controllers
 import {
@@ -42,8 +34,8 @@ import { toggleReaction } from "./controllers/reactionController.js";
 
 const app = express()
 
-// Middleware
-app.use(express.json())
+dns.setServers(["8.8.8.8"])
+app.use(express.json());
 
 app.use(
   cors({
@@ -77,7 +69,7 @@ app.put("/post/:id/like", isAuthenticated, toggleLike);
 app.put("/post/:id/react",isAuthenticated,toggleReaction)
 
 // Display uploaded images
-app.use("/uploads", express.static("uploads"));
+app.use("/uploads", express.static(uploadsDirectory));
 
 app.listen(8000, () => {
   console.log("Server is running on localhost:8000");
