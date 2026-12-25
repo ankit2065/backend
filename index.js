@@ -9,6 +9,7 @@ import {
   profile,
   logout,
   fetchme,
+  getMe,
 } from "./controllers/usercontroller.js";
 
 import { condb } from "./configs/db.js";
@@ -52,10 +53,11 @@ app.post("/logeed", logeed);
 app.get("/getusers", isAuthenticated, getuser);
 app.get("/getuser/:id", isAuthenticated, getuserbyid);
 app.delete("/deleteuser/:id", isAuthenticated, deleteuser);
-app.put("/edituser/:id", isAuthenticated, edituser);
+app.put("/edituser/:id", isAuthenticated, upload.single("image"), edituser);
 app.get("/profile", isAuthenticated, profile);
 app.post("/logout", logout);
 app.get("/fetchme", isAuthenticated, fetchme);
+app.get("/me", isAuthenticated, getMe);
 
 // Post routes
 app.post("/post", isAuthenticated, upload.single("image"), createPost);
