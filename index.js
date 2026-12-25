@@ -1,4 +1,13 @@
-import express from "express";
+import express from "express"
+import cors from "cors"
+import cookieParser from "cookie-parser"
+import "dotenv/config"
+
+import { condb } from "./configs/db.js"
+import { upload } from "./middlewares/multer.js"
+import { isAuthenticated } from "./middlewares/isAuthinticated.js"
+
+// User Controllers
 import {
   createuser,
   getuser,
@@ -9,6 +18,7 @@ import {
   profile,
   logout,
   fetchme,
+  getMe,
 } from "./controllers/usercontroller.js";
 
 import { condb } from "./configs/db.js";
@@ -17,6 +27,7 @@ import { upload } from "./middlewares/multer.js";
 import cookieParser from "cookie-parser";
 import 'dotenv/config'
 
+// Post Controllers
 import {
   createPost,
   getPosts,
@@ -24,14 +35,15 @@ import {
   updatePost,
   deletePost,
   toggleLike,
-} from "./controllers/postController.js";
+} from "./controllers/postController.js"
 
 import { isAuthenticated } from "./middlewares/isAuthinticated.js";
 import { toggleReaction } from "./controllers/reactionController.js";
 
-const app = express();
+const app = express()
 
-app.use(express.json());
+// Middleware
+app.use(express.json())
 
 app.use(
   cors({

@@ -85,6 +85,27 @@ export const getuserbyid = async (req, res) => {
   }
 };
 
+export const getMe = async (req, res) => {
+  try {
+    const user = await usermodel.findById(req.user.id).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    res.status(200).json({
+      message: "User fetched successfully",
+      user,
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      message: "Server is unavailable",
+    });
+  }
+};
 export const deleteuser = async (req, res) => {
   try {
     const { id } = req.params;
@@ -105,26 +126,45 @@ export const deleteuser = async (req, res) => {
 export const edituser = async (req, res) => {
   try {
     const { id } = req.params;
+
+    if (id !== req.user.id) {
+      return res.status(403).json({
+        message: "You cannot edit another user's profile",
+      });
+    }
+
     const { firstName, lastName, phone, email, password } = req.body;
 
-    const salt = await bcrypt.genSalt(10);
-    const hashed = await bcrypt.hash(password, salt);
+    const updateData = {
+      firstName,
+      lastName,
+      phone,
+      email,
+    };
 
-    const data = await usermodel.findByIdAndUpdate(
-      id,
-      {
-        firstName,
-        lastName,
-        email,
-        password: hashed,
-        phone,
-      },
-      {
+    if (req.file) {
+      updateData.image = req.file.filename;
+    }
+
+    if (password) {
+      const salt = await bcrypt.genSalt(10);
+      updateData.password = await bcrypt.hash(password, salt);
+    }
+
+    const data = await usermodel
+      .findByIdAndUpdate(id, updateData, {
         returnDocument: "after",
-      },
-    );
+      })
+      .select("-password");
+
+    if (!data) {
+      return res.status(404).json({
+        message: "user not found",
+      });
+    }
+
     res.status(200).json({
-      message: "user updated sucessfully",
+      message: "user updated successfully",
       user: data,
     });
   } catch (error) {
@@ -134,7 +174,6 @@ export const edituser = async (req, res) => {
     });
   }
 };
-
 export const logeed = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -174,7 +213,7 @@ export const logeed = async (req, res) => {
 
     res.status(200).json({
       message: "login successfull",
-token:token
+      token: token,
     });
   } catch (error) {
     console.log(error);
