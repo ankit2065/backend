@@ -1,9 +1,8 @@
-import express from "express"
-import {
-  createPost,
-  getPosts,
-  deletePost,
-} from "../controllers/postController.js"
+import express from "express";
+import { createPost, getPosts } from "../controllers/postController.js";
+import { isAuthenticated } from "../middlewares/isAuthinticated.js";
+import { upload } from "../middlewares/multer.js";
+import { toggleReaction } from "../controllers/reactionController.js";
 
 import {
   createComment,

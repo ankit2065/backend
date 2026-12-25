@@ -37,13 +37,8 @@ import {
   toggleLike,
 } from "./controllers/postController.js"
 
-// Comment Controllers
-import {
-  createComment,
-  getComments,
-  updateComment,
-  deleteComment,
-} from "./controllers/commentController.js"
+import { isAuthenticated } from "./middlewares/isAuthinticated.js";
+import { toggleReaction } from "./controllers/reactionController.js";
 
 const app = express()
 
@@ -55,64 +50,35 @@ app.use(
     origin: "http://localhost:5173",
     credentials: true,
   }),
-)
+);
 
-app.use(cookieParser())
+app.use(cookieParser());
 
-// Database Connection
-condb()
+condb();
 
-// Home Route
-app.get("/", (req, res) => {
-  res.send("Backend is running successfully")
-})
+// User routes
+app.post("/user", upload.single("image"), createuser);
+app.post("/logeed", logeed);
+app.get("/getusers", isAuthenticated, getuser);
+app.get("/getuser/:id", isAuthenticated, getuserbyid);
+app.delete("/deleteuser/:id", isAuthenticated, deleteuser);
+app.put("/edituser/:id", isAuthenticated, edituser);
+app.get("/profile", isAuthenticated, profile);
+app.post("/logout", logout);
+app.get("/fetchme", isAuthenticated, fetchme);
 
-// USER ROUTES
+// Post routes
+app.post("/post", isAuthenticated, upload.single("image"), createPost);
+app.get("/post", isAuthenticated, getPosts);
+app.get("/post/:id", isAuthenticated, getPostById);
+app.put("/post/:id", isAuthenticated, upload.single("image"), updatePost);
+app.delete("/post/:id", isAuthenticated, deletePost);
+app.put("/post/:id/like", isAuthenticated, toggleLike);
+app.put("/post/:id/react",isAuthenticated,toggleReaction)
 
-app.post("/user", upload.single("image"), createuser)
-app.post("/logeed", logeed)
+// Display uploaded images
+app.use("/uploads", express.static("uploads"));
 
-app.get("/getusers", isAuthenticated, getuser)
-app.get("/getuser/:id", isAuthenticated, getuserbyid)
-
-app.delete("/deleteuser/:id", isAuthenticated, deleteuser)
-app.put("/edituser/:id", isAuthenticated, edituser)
-
-app.get("/profile", isAuthenticated, profile)
-app.post("/logout", logout)
-app.get("/fetchme", isAuthenticated, fetchme)
-
-// POST ROUTES
-
-app.post("/post", isAuthenticated, upload.single("image"), createPost)
-
-app.get("/post", isAuthenticated, getPosts)
-app.get("/post/:id", isAuthenticated, getPostById)
-
-app.put("/post/:id", isAuthenticated, upload.single("image"), updatePost)
-
-app.delete("/post/:id", isAuthenticated, deletePost)
-
-app.put("/post/:id/like", isAuthenticated, toggleLike)
-
-// COMMENT ROUTES
-
-app.post("/post/:postId/comments", isAuthenticated, createComment)
-
-app.get("/post/:postId/comments", getComments)
-
-app.put("/post/comment/:commentId", isAuthenticated, updateComment)
-
-app.delete("/post/comment/:commentId", isAuthenticated, deleteComment)
-
-// STATIC FILES
-
-app.use("/uploads", express.static("uploads"))
-
-// SERVER
-
-const PORT = process.env.PORT || 8000
-
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`)
-})
+app.listen(8000, () => {
+  console.log("Server is running on localhost:8000");
+});

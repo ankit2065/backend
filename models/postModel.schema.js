@@ -17,12 +17,21 @@ const postSchema = new mongoose.Schema(
       type: String,
     },
 
-    likes: [
-      {
+reactions: {
+  type: [
+    {
+      user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
       },
-    ],
+      type: {
+        type: String,
+        enum: ["like", "love", "haha", "wow", "sad", "angry"],
+      },
+    },
+  ],
+  default: [],
+},
 
     comments: [
       {
