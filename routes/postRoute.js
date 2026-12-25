@@ -2,12 +2,29 @@ import express from "express";
 import { createPost, getPosts } from "../controllers/postController.js";
 import { isAuthenticated } from "../middlewares/isAuthinticated.js";
 import { upload } from "../middlewares/multer.js";
+import { toggleReaction } from "../controllers/reactionController.js";
 
-const router = express.Router();
+import {
+  createComment,
+  getComments,
+  updateComment,
+  deleteComment,
+} from "../controllers/commentController.js"
 
-router.post("/", isAuthenticated, upload.single("image"), createPost);
+import { isAuthenticated } from "../middlewares/isAuthinticated.js"
+import { upload } from "../middlewares/multer.js"
 
-// Get All Posts
-router.get("/", getPosts);
+const router = express.Router()
 
-export default router;
+// Post Routes
+router.post("/", isAuthenticated, upload.single("image"), createPost)
+router.get("/", getPosts)
+router.delete("/:postId", isAuthenticated, deletePost)
+
+// Comment Routes
+router.post("/:postId/comments", isAuthenticated, createComment)
+router.get("/:postId/comments", getComments)
+router.put("/comment/:commentId", isAuthenticated, updateComment)
+router.delete("/comment/:commentId", isAuthenticated, deleteComment)
+
+export default router

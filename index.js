@@ -19,6 +19,7 @@ import cors from "cors";
 import { upload, uploadsDirectory } from "./middlewares/multer.js";
 import cookieParser from "cookie-parser";
 
+// Post Controllers
 import {
   createPost,
   getPosts,
@@ -26,11 +27,12 @@ import {
   updatePost,
   deletePost,
   toggleLike,
-} from "./controllers/postController.js";
+} from "./controllers/postController.js"
 
 import { isAuthenticated } from "./middlewares/isAuthinticated.js";
+import { toggleReaction } from "./controllers/reactionController.js";
 
-const app = express();
+const app = express()
 
 dns.setServers(["8.8.8.8"])
 app.use(express.json());
@@ -45,9 +47,6 @@ app.use(
 app.use(cookieParser());
 
 condb();
-app.get("/", (req, res) => {
-  res.send("backend is running");
-});
 
 // User routes
 app.post("/user", upload.single("image"), createuser);
@@ -55,11 +54,10 @@ app.post("/logeed", logeed);
 app.get("/getusers", isAuthenticated, getuser);
 app.get("/getuser/:id", isAuthenticated, getuserbyid);
 app.delete("/deleteuser/:id", isAuthenticated, deleteuser);
-app.put("/edituser/:id", isAuthenticated, upload.single("image"), edituser);
+app.put("/edituser/:id", isAuthenticated, edituser);
 app.get("/profile", isAuthenticated, profile);
 app.post("/logout", logout);
 app.get("/fetchme", isAuthenticated, fetchme);
-app.get("/me", isAuthenticated, getMe);
 
 // Post routes
 app.post("/post", isAuthenticated, upload.single("image"), createPost);
@@ -68,6 +66,7 @@ app.get("/post/:id", isAuthenticated, getPostById);
 app.put("/post/:id", isAuthenticated, upload.single("image"), updatePost);
 app.delete("/post/:id", isAuthenticated, deletePost);
 app.put("/post/:id/like", isAuthenticated, toggleLike);
+app.put("/post/:id/react",isAuthenticated,toggleReaction)
 
 // Display uploaded images
 app.use("/uploads", express.static(uploadsDirectory));
