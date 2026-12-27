@@ -31,6 +31,12 @@ import {
 
 import { isAuthenticated } from "./middlewares/isAuthinticated.js";
 import { toggleReaction } from "./controllers/reactionController.js";
+import {
+  createComment,
+  getComments,
+  updateComment,
+  deleteComment,
+} from "./controllers/commentController.js";
 
 const app = express()
 
@@ -67,6 +73,12 @@ app.put("/post/:id", isAuthenticated, upload.single("image"), updatePost);
 app.delete("/post/:id", isAuthenticated, deletePost);
 app.put("/post/:id/like", isAuthenticated, toggleLike);
 app.put("/post/:id/react",isAuthenticated,toggleReaction)
+
+// Comment routes
+app.post("/post/:postId/comments", isAuthenticated, createComment);
+app.get("/post/:postId/comments", isAuthenticated, getComments);
+app.put("/post/comment/:commentId", isAuthenticated, updateComment);
+app.delete("/post/comment/:commentId", isAuthenticated, deleteComment);
 
 // Display uploaded images
 app.use("/uploads", express.static(uploadsDirectory));

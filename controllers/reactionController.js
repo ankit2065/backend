@@ -36,6 +36,13 @@ post.reactions[existingIndex].type=type;
 post.reactions.push({user:userId,type})
 }
 await post.save()
+await post.populate([
+  { path: "userId", select: "firstName lastName image" },
+  {
+    path: "comments",
+    populate: { path: "userId", select: "firstName lastName image" },
+  },
+])
 res.status(200).json({
 message:"Reaction updated",
 post
